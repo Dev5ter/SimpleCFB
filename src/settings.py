@@ -20,3 +20,8 @@ class CFBGlobalSettings(Enum):
     isTwelveTeamPlayoff: bool = True
     AllConfChampInPlayoff: bool = True
     NumOfConfChampInPlayoff: int = 6
+
+    # Playoff Odds Settings
+    calcPlayoffOdds: bool = True
+    weekStartCalcOdds: int = 7
+    numOfRunsForPlayoffOdds: int = 100

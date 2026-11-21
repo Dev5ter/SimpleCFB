@@ -2,6 +2,7 @@ from random import randint, shuffle
 from src.conference import Conference
 from src.opponent_match import OpponentMatch
 from src.playoff import TradTwelvePlayoff
+from src.playoff_odds import PlayoffOdds
 from src.ranker import APRanker, CFBRanker, RandomRanker
 from src.save_load_file import SaveLoadFile
 from src.settings import CFBGlobalSettings
@@ -36,6 +37,8 @@ class CFB:
             self.random_ranker = RandomRanker(self)
     
             self.trad_12_playoff = TradTwelvePlayoff(self)
+
+            self.playoff_odds = PlayoffOdds(self)
 
 
     def set_up_season(self):
@@ -279,15 +282,16 @@ class CFB:
             input("")
 
 
-    def print_top25(self):
+    def print_top25(self, print_valid_odds: bool = True):
         self.team_ranks.sort(key=lambda x: int(x.full_rank))
-        print("-----------------------------------------------------")
-        print("{0:^54}".format(f"{self.rank_sig} Top {CFBGlobalSettings.NumOfTeamsRanked.value}"))
-        print("-----------------------------------------------------")
-        print(f"Rk (+/-) |         Name         | Record | {'Point_Diff' if self.rank_sig=='AP' else 'CFB Points'}")
-        print("-----------------------------------------------------")
+        print("---------------------------------------------------------")
+        print("{0:^56}".format(f"{self.rank_sig} Top {CFBGlobalSettings.NumOfTeamsRanked.value}"))
+        print("---------------------------------------------------------")
+        print(f"Rk (+/-) |         Name         | Record | Points | Odds")
+        print("---------------------------------------------------------")
         for i in range(CFBGlobalSettings.NumOfTeamsRanked.value):
-            print(f"{(1+i):>2} ({(self.team_ranks[i].get_rank_difference()):>3}) | {(self.team_ranks[i].name):<20} | {(self.team_ranks[i].total_wins):>2} -{(self.team_ranks[i].total_losses):>2} | {(self.team_ranks[i].point_diff if self.rank_sig == 'AP' else self.team_ranks[i].cfb_points):>6}")
+            curr_team = self.team_ranks[i]
+            print(f"{(1+i):>2} ({(self.team_ranks[i].get_rank_difference()):>3}) | {(self.team_ranks[i].name):<20} | {(self.team_ranks[i].total_wins):>2} -{(self.team_ranks[i].total_losses):>2} | {(self.team_ranks[i].point_diff if self.rank_sig == 'AP' else self.team_ranks[i].cfb_points):>5}  | {(f'{curr_team.playoff_odds}%' if print_valid_odds and curr_team.playoff_odds > -1 else '???'):>4}")
         print("")
 
 
@@ -305,7 +309,6 @@ class CFB:
 
             winner, loser = self.cfb_ranker.determine_winner(team1, team2)
             
-            #print(f"0-{1+box} | {team1_wins}")
             scores = self.get_scores()
 
             if print_stuff:
@@ -385,8 +388,11 @@ class CFB:
             
     
     def print_full_rankings(self):
+        print("Rk)   Team Name         Record  Pts  Odds ")
+        print("------------------------------------------")
         for t in range(len(self.team_ranks)):
-            print(f"{(t+1):>2}) {(self.team_ranks[t].name):<20} ({self.team_ranks[t].total_wins}-{self.team_ranks[t].total_losses}) {self.team_ranks[t].point_diff if self.rank_sig == 'AP' else self.team_ranks[t].cfb_points}")
+            curr_team = self.team_ranks[t]
+            print(f"{(t+1):>2}) {(self.team_ranks[t].name):<20} ({self.team_ranks[t].total_wins}-{self.team_ranks[t].total_losses}) {(self.team_ranks[t].point_diff if self.rank_sig == 'AP' else self.team_ranks[t].cfb_points):>4}  {(f'{curr_team.playoff_odds}%' if curr_team.playoff_odds != -1 else '???'):>3}")
 
 
     def handle_regular_game(self, winner: Team, loser: Team, scores, print_stuff):
@@ -502,7 +508,7 @@ class CFB:
     
         while self.week <= CFBGlobalSettings.NumOfRegWeeks.value:
             self.play_week()
-            input("")
+
             self.menu_processor(retry_counter=1, allow_save_load=False)
 
             if not CFBGlobalSettings.UseRandomRanker.value:
@@ -513,7 +519,16 @@ class CFB:
             else:
                 self.random_ranker.rank_teams()
 
-            self.print_top25()
+            not_last_reg_season_week: bool = not (self.week == CFBGlobalSettings.NumOfRegWeeks.value+1)
+
+            if (
+                CFBGlobalSettings.calcPlayoffOdds.value
+                and self.week > CFBGlobalSettings.weekStartCalcOdds.value
+                and not_last_reg_season_week
+            ):
+                self.playoff_odds.run_X_simulations()
+
+            self.print_top25(print_valid_odds=not_last_reg_season_week)
             input("")
             self.print_standings()
             input("")
