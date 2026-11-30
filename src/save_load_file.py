@@ -28,7 +28,7 @@ class SaveLoadFile:
             file.write(f"{conf.name}\n{conf.div1_name}\n")
             for team in conf.div1:
                 team: Team
-                file.write(f"{team.name},{team.reg_wins},{team.reg_losses},{team.total_wins},{team.total_losses},{team.rank},{team.prev_rank},{team.full_rank},{team.point_diff},{team.cfb_points},{team.is_con_champion},{team.cfp_seed},{team.playoff_odds},\n")
+                file.write(f"{team.name},{team.reg_wins},{team.reg_losses},{team.total_wins},{team.total_losses},{team.rank},{team.prev_rank},{team.full_rank},{team.point_diff},{team.cfb_points},{team.is_con_champion},{team.cfp_seed},{team.playoff_data.playoff_odds},{team.playoff_data.playoff_odds_w},{team.playoff_data.playoff_odds_l},\n")
                 for op in team.opponents:
                     op: OpponentMatch
                     file.write(f"{op.opponent.name},{op.win},{op.point_diff},{op.rank_history[0]},{op.rank_history[1]},{op.cfb_points},{op.is_conference_title},{op.is_playoff_octo},{op.is_playoff_quarter},{op.is_playoff_semi},{op.is_playoff_final},{op.has_game_happened},\n")
@@ -36,7 +36,7 @@ class SaveLoadFile:
             file.write(f"{conf.div2_name}\n")
             for team in conf.div2:
                 team: Team
-                file.write(f"{team.name},{team.reg_wins},{team.reg_losses},{team.total_wins},{team.total_losses},{team.rank},{team.prev_rank},{team.full_rank},{team.point_diff},{team.cfb_points},{team.is_con_champion},{team.cfp_seed},{team.playoff_odds},\n")
+                file.write(f"{team.name},{team.reg_wins},{team.reg_losses},{team.total_wins},{team.total_losses},{team.rank},{team.prev_rank},{team.full_rank},{team.point_diff},{team.cfb_points},{team.is_con_champion},{team.cfp_seed},{team.playoff_data.playoff_odds},{team.playoff_data.playoff_odds_w},{team.playoff_data.playoff_odds_l},\n")
                 for op in team.opponents:
                     op: OpponentMatch
                     file.write(f"{op.opponent.name},{op.win},{op.point_diff},{op.rank_history[0]},{op.rank_history[1]},{op.cfb_points},{op.is_conference_title},{op.is_playoff_octo},{op.is_playoff_quarter},{op.is_playoff_semi},{op.is_playoff_final},{op.has_game_happened},\n")
@@ -79,7 +79,9 @@ class SaveLoadFile:
                     if team_data[11].isdigit() 
                     else team_data[11]
                 )
-                self.cfb.conferences[con].div1[div_team].playoff_odds = int(team_data[12])
+                self.cfb.conferences[con].div1[div_team].playoff_data.playoff_odds = int(team_data[12])
+                self.cfb.conferences[con].div1[div_team].playoff_data.playoff_odds_w = int(team_data[13])
+                self.cfb.conferences[con].div1[div_team].playoff_data.playoff_odds_l = int(team_data[14])
 
                 opponents = []
                 while True:
@@ -126,7 +128,9 @@ class SaveLoadFile:
                     if team_data[11].isdigit() 
                     else team_data[11]
                 )
-                self.cfb.conferences[con].div2[div_team].playoff_odds = int(team_data[12])
+                self.cfb.conferences[con].div2[div_team].playoff_data.playoff_odds = int(team_data[12])
+                self.cfb.conferences[con].div2[div_team].playoff_data.playoff_odds_w = int(team_data[13])
+                self.cfb.conferences[con].div2[div_team].playoff_data.playoff_odds_l = int(team_data[14])
 
                 opponents = []
                 while True:

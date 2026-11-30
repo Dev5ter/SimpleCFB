@@ -48,7 +48,7 @@ class TeamScheduler:
         )
 
         while len(is_conf_week_pool) < CFBGlobalSettings.NumOfRegWeeks.value:
-            is_conf_week_pool.append(False)
+            is_conf_week_pool.insert(0, False)
 
         if len(is_conf_week_pool) > CFBGlobalSettings.NumOfRegWeeks.value:
             is_conf_week_pool = is_conf_week_pool[:CFBGlobalSettings.NumOfRegWeeks.value]
@@ -66,7 +66,9 @@ class TeamScheduler:
                 self._get_conf_week_matchups(self.CONFERENCE_CYCLE[counter-1][1], self.CONFERENCE_CYCLE[counter-1][0])
             elif CFBGlobalSettings.NumOfConferences.value == 6 and CFBGlobalSettings.isConferenceOppOn.value and CFBGlobalSettings.NonConfWeeksHaveUniqueConf.value:
                 counter = 5 - is_conf_week_pool.count(False)
-                self._get_unique_conf_matchup(self.OPP_CONF_CYCLE[counter-1])
+                result = self._get_unique_conf_matchup(self.OPP_CONF_CYCLE[counter-1])
+                if result == -1:
+                    is_conf_week_pool.insert(0, False)
             else:
                 result = self._get_reg_week_matchup(all_teams)
                 if result == -1:
@@ -74,6 +76,8 @@ class TeamScheduler:
 
 
     def _get_unique_conf_matchup(self, conf_order):
+        potential_pairings = []
+
         for conf_pair in conf_order:
             con_1 = self.cfb.conferences[conf_pair[0]-1]
             con_1_teams = self.cfb.get_all_teams(True, con_1.name)
@@ -81,7 +85,12 @@ class TeamScheduler:
             con_2_teams = self.cfb.get_all_teams(True, con_2.name)
             
             for index in range(len(con_1_teams)):
-                self._setup_matchup(con_1_teams[index], con_2_teams[index])
+                if con_1_teams[index].name in con_2_teams[index].get_all_cur_reg_season_opp():
+                    return -1
+                potential_pairings.append((con_1_teams[index], con_2_teams[index]))
+
+        for pot_pair in potential_pairings:
+            self._setup_matchup(pot_pair[0], pot_pair[1])
 
 
     def _get_conf_week_matchups(self, conf_order, counter):
