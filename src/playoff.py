@@ -89,10 +89,12 @@ class TradTwelvePlayoff:
         print("| Sd  | Rk  |       Name        |  Conf  |  Record  |")
         print("-----------------------------------------------------")
         for i in range(1, 13):
+            if i == 5:
+                print("|----------------------------------------------------")
             team = next((x for x in teams if x.cfp_seed == i), None)
             print(f"| {i:>2}) | {(team.full_rank if team else ' '):>2}) | {(team.name if team else ' '):^17} |  {(team.conference if team else ' '):^4}{('*' if team and team.is_con_champion else ' ')} | {(f'({team.total_wins:>2} - {team.total_losses:>2})' if team else ' '):<8}")
         
-        print("\n\n--------------------")
+        print("-----------------------------------------------------")
         print(f"First Out: {outs[0].name if len(teams)==12 else ' '}")
         print(f"Second Out: {outs[1].name if len(teams)==12 else ' '}")
         
@@ -104,6 +106,8 @@ class TradTwelvePlayoff:
                 up_teams: Team
                 print(f"{up_teams.name:<17}: ({up_teams.prev_rank:>2}) ({up_teams.total_wins:>2} - {up_teams.total_losses:>2})")
 
+        for spacer in range(len(teams)+1):
+            print("")
 
     def cfp_teams_reveal(self):
         cfp_teams = self.get_cfp_12_teams(get_first_two_out=True)
@@ -150,7 +154,7 @@ class TradTwelvePlayoff:
         for cfp_team in cfp_teams:
             if counter == 13:
                 print("\n-------------FIRST-TWO-OUT--------------\n")
-            print(f"Seed {cfp_team.cfp_seed}: {cfp_team.name} ({cfp_team.full_rank})")
+            print(f"Seed {cfp_team.cfp_seed:>2}: {cfp_team.name:<17} {f'({cfp_team.full_rank})':<4} {cfp_team.conference}-{cfp_team.division[0]}")
             counter += 1
 
         QUARTER_1 = cfp_teams[self.quarter[0][1]] if len(self.quarter[0]) > 1 else None

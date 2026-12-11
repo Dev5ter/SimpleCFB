@@ -116,23 +116,25 @@ class CFBRanker(Ranker):
             this_point = 0
             if win:
                 if op.rank.isdigit():
-                    this_point += ((50 - int(op.rank)) + (2 * op.reg_wins) + (pd  // 7)) #  pd 3
+                    ranked_win_points = ((50 - int(op.rank)) + (2 * op.reg_wins) + (pd  // 7)) #  pd 3
                     if int(op.rank) <= 15:
-                        this_point += 5
+                        ranked_win_points += 5
+                    this_point += min([80, ranked_win_points])
                 else:
-                    this_point += 14 + (2 * op.reg_wins) + (pd // 10) #  pd 7
+                    unranked_win_points = 16 + (2 * op.reg_wins) + (pd // 10) #  pd 7
+                    this_point += max([20, unranked_win_points])
             else:
                 # pd for loss is negative
                 if op.rank.isdigit():
-                    this_point -= (int(op.rank) + 20 + (-pd // 10)) #  pd 7 
+                    this_point -= (int(op.rank) + 20 + (-pd // 7)) #  pd 7 
                 else:
-                    this_point -= ((int(op.full_rank) // 2) + 25 + (op.reg_losses*2) + (-pd // 7))
+                    this_point -= ((int(op.full_rank) // 2) + 25 + (op.reg_losses) + (-pd // 7))
             
             op_match.cfb_points = this_point
 
             points += this_point
 
-        team.cfb_points = points + 100
+        team.cfb_points = points + 200
         return points
 
 

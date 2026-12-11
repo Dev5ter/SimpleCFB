@@ -21,6 +21,7 @@ class Team:
         self.point_diff = 0
         self.cfb_points = 0
         self.is_con_champion: bool = False
+        self.playoff_data: TeamPlayoffData = TeamPlayoffData(self)
         self.opponents: list[OpponentMatch] = []
 
 
@@ -93,7 +94,7 @@ class Team:
 
     def print_team_details(self, show_cfp_points: bool = True):
         rw, rl, urw, url = self.get_ranked_and_unranked_records()
-        print(f"{self.prev_rank if not show_cfp_points else self.full_rank} {self.name} ({self.total_wins}-{self.total_losses}) CFP: {self.cfb_points if show_cfp_points else '???'} PD: {self.point_diff} RR: ({rw}-{rl}) URR: ({urw}-{url}) Conf: {self.conference}-{self.division}")
+        print(f"{self.prev_rank if not show_cfp_points else self.full_rank} {self.name} ({self.total_wins}-{self.total_losses}) CFP: {self.cfb_points if show_cfp_points else '???'} PD: {self.point_diff} RR: ({rw}-{rl}) URR: ({urw}-{url}) Conf: {self.conference}-{self.division} Odds: {f'{self.playoff_data.playoff_odds}%' if show_cfp_points and self.playoff_data.playoff_odds != -1 else '???'} ({f'{self.playoff_data.playoff_odds_w}%' if show_cfp_points and self.playoff_data.playoff_odds_w != -1 else '???'}/{f'{self.playoff_data.playoff_odds_l}%' if show_cfp_points and self.playoff_data.playoff_odds_l != -1 else '???'})")
 
         if self.opponents == []:
             return
@@ -148,3 +149,12 @@ class Team:
                 return True
 
         return False
+
+
+class TeamPlayoffData:
+    def __init__(self, team: Team):
+        self.team = team
+
+        self.playoff_odds: int = -1
+        self.playoff_odds_w: int = -1
+        self.playoff_odds_l: int = -1       
