@@ -50,7 +50,11 @@ class SaveLoadFile:
         file_name = input("Enter name of load file: ")
         filepath = f"{self.cfb.SEASON_FOLDER}/{file_name}.cfb"
 
-        file = open(file=filepath, mode='r')
+        try:
+            file = open(file=filepath, mode='r')
+        except FileNotFoundError:
+            print(f"File {filepath} does not exist!!!")
+            return
         
         conf_data = file.readline().split(',')[:-1]
         self.cfb.week = int(conf_data[0])

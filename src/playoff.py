@@ -89,10 +89,12 @@ class TradTwelvePlayoff:
         print("| Sd  | Rk  |       Name        |  Conf  |  Record  |")
         print("-----------------------------------------------------")
         for i in range(1, 13):
+            if i == 5:
+                print("|----------------------------------------------------")
             team = next((x for x in teams if x.cfp_seed == i), None)
             print(f"| {i:>2}) | {(team.full_rank if team else ' '):>2}) | {(team.name if team else ' '):^17} |  {(team.conference if team else ' '):^4}{('*' if team and team.is_con_champion else ' ')} | {(f'({team.total_wins:>2} - {team.total_losses:>2})' if team else ' '):<8}")
         
-        print("\n\n--------------------")
+        print("-----------------------------------------------------")
         print(f"First Out: {outs[0].name if len(teams)==12 else ' '}")
         print(f"Second Out: {outs[1].name if len(teams)==12 else ' '}")
         
